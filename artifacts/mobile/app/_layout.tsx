@@ -16,6 +16,7 @@ import { setBaseUrl, setAuthTokenGetter } from "@workspace/api-client-react";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
+import { LanguageProvider } from "@/context/LanguageContext";
 import { getApiToken } from "@/lib/apiToken";
 
 SplashScreen.preventAutoHideAsync();
@@ -48,9 +49,9 @@ function RootLayoutNav() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="farms/new" options={{ headerShown: true, title: "Add Farm", presentation: "modal" }} />
-      <Stack.Screen name="farms/[id]" options={{ headerShown: true, title: "Farm Details" }} />
-      <Stack.Screen name="satellite/[farmId]" options={{ headerShown: true, title: "Satellite Monitoring" }} />
+      <Stack.Screen name="farms/new" options={{ headerShown: true, title: "", presentation: "modal" }} />
+      <Stack.Screen name="farms/[id]" options={{ headerShown: true, title: "" }} />
+      <Stack.Screen name="satellite/[farmId]" options={{ headerShown: true, title: "" }} />
     </Stack>
   );
 }
@@ -77,9 +78,11 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <GestureHandlerRootView style={{ flex: 1 }}>
             <KeyboardProvider>
-              <AuthProvider>
-                <RootLayoutNav />
-              </AuthProvider>
+              <LanguageProvider>
+                <AuthProvider>
+                  <RootLayoutNav />
+                </AuthProvider>
+              </LanguageProvider>
             </KeyboardProvider>
           </GestureHandlerRootView>
         </QueryClientProvider>

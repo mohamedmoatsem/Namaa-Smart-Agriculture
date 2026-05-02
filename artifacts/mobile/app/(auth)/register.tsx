@@ -14,6 +14,7 @@ import {
 import { Link, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "@/hooks/useColors";
+import { useTranslation } from "@/hooks/useTranslation";
 import { useAuth } from "@/context/AuthContext";
 import { useRegister } from "@workspace/api-client-react";
 import type { AuthUser } from "@/context/AuthContext";
@@ -23,6 +24,7 @@ export default function RegisterScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { setAuth } = useAuth();
+  const { t, isRTL } = useTranslation();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -35,24 +37,24 @@ export default function RegisterScreen() {
         router.replace("/(tabs)");
       },
       onError: (err: Error) => {
-        Alert.alert("Registration Failed", err.message || "Could not create account");
+        Alert.alert(t("registrationFailed"), err.message || t("errorMsg"));
       },
     },
   });
 
   const handleRegister = () => {
     if (!name.trim() || !email.trim() || !password.trim()) {
-      Alert.alert("Error", "Name, email and password are required");
+      Alert.alert(t("errorTitle"), t("allFieldsRequired"));
       return;
     }
     if (password.length < 6) {
-      Alert.alert("Error", "Password must be at least 6 characters");
+      Alert.alert(t("errorTitle"), t("passwordMinLength"));
       return;
     }
     register({ data: { name: name.trim(), email: email.trim().toLowerCase(), password, location: location.trim() || undefined } });
   };
 
-  const styles = makeStyles(colors, insets);
+  const textAlign = isRTL ? "right" : "left";
 
   return (
     <KeyboardAvoidingView
@@ -60,73 +62,46 @@ export default function RegisterScreen() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView
-        contentContainerStyle={styles.container}
+        contentContainerStyle={[styles.container, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <View style={styles.iconContainer}>
+          <View style={[styles.iconContainer, { backgroundColor: colors.primary }]}>
             <Text style={styles.iconText}>🌾</Text>
           </View>
-          <Text style={styles.appName}>FarmAssist</Text>
-          <Text style={styles.tagline}>Join thousands of Sudanese farmers</Text>
+          <Text style={[styles.appName, { color: colors.primary }]}>{t("appName")}</Text>
+          <Text style={[styles.tagline, { color: colors.mutedForeground }]}>{t("taglineJoin")}</Text>
         </View>
 
-        <View style={styles.form}>
-          <Text style={styles.title}>Create account</Text>
-          <Text style={styles.subtitle}>Start managing your farm today</Text>
+        <View style={[styles.form, { backgroundColor: colors.card }]}>
+          <Text style={[styles.title, { color: colors.foreground, textAlign }]}>{t("createYourAccount")}</Text>
+          <Text style={[styles.subtitle, { color: colors.mutedForeground, textAlign }]}>{t("startFarming")}</Text>
 
-          <View style={styles.field}>
-            <Text style={styles.label}>Full Name</Text>
-            <TextInput
-              style={styles.input}
-              value={name}
-              onChangeText={setName}
-              placeholder="Ahmed Mohamed"
-              placeholderTextColor={colors.mutedForeground}
-              autoCapitalize="words"
-            />
-          </View>
-
-          <View style={styles.field}>
-            <Text style={styles.label}>Email</Text>
-            <TextInput
-              style={styles.input}
-              value={email}
-              onChangeText={setEmail}
-              placeholder="you@example.com"
-              placeholderTextColor={colors.mutedForeground}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-            />
-          </View>
-
-          <View style={styles.field}>
-            <Text style={styles.label}>Password</Text>
-            <TextInput
-              style={styles.input}
-              value={password}
-              onChangeText={setPassword}
-              placeholder="Min 6 characters"
-              placeholderTextColor={colors.mutedForeground}
-              secureTextEntry
-            />
-          </View>
-
-          <View style={styles.field}>
-            <Text style={styles.label}>Location (optional)</Text>
-            <TextInput
-              style={styles.input}
-              value={location}
-              onChangeText={setLocation}
-              placeholder="e.g. Khartoum, Gezira"
-              placeholderTextColor={colors.mutedForeground}
-            />
-          </View>
+          {[
+            { label: t("fullName"), value: name, setter: setName, placeholder: t("fullNamePlaceholder"), keyboard: "default" as const, cap: "words" as const },
+            { label: t("email"), value: email, setter: setEmail, placeholder: t("emailPlaceholder"), keyboard: "email-address" as const, cap: "none" as const },
+            { label: t("password"), value: password, setter: setPassword, placeholder: t("passwordPlaceholder"), keyboard: "default" as const, cap: "none" as const, secure: true },
+            { label: t("locationOptional"), value: location, setter: setLocation, placeholder: t("locationPlaceholder"), keyboard: "default" as const, cap: "words" as const },
+          ].map(({ label, value, setter, placeholder, keyboard, cap, secure }) => (
+            <View key={label} style={styles.field}>
+              <Text style={[styles.label, { color: colors.foreground, textAlign }]}>{label}</Text>
+              <TextInput
+                style={[styles.input, { backgroundColor: colors.surface, borderColor: colors.border, color: colors.foreground, textAlign }]}
+                value={value}
+                onChangeText={setter}
+                placeholder={placeholder}
+                placeholderTextColor={colors.mutedForeground}
+                keyboardType={keyboard}
+                autoCapitalize={cap}
+                autoCorrect={false}
+                secureTextEntry={secure}
+              />
+            </View>
+          ))}
 
           <TouchableOpacity
-            style={[styles.button, isPending && styles.buttonDisabled]}
+            style={[styles.button, { backgroundColor: colors.primary }, isPending && styles.buttonDisabled]}
             onPress={handleRegister}
             disabled={isPending}
             activeOpacity={0.8}
@@ -134,15 +109,15 @@ export default function RegisterScreen() {
             {isPending ? (
               <ActivityIndicator color="#fff" />
             ) : (
-              <Text style={styles.buttonText}>Create Account</Text>
+              <Text style={styles.buttonText}>{t("createAccount")}</Text>
             )}
           </TouchableOpacity>
 
           <View style={styles.footer}>
-            <Text style={styles.footerText}>Already have an account? </Text>
+            <Text style={[styles.footerText, { color: colors.mutedForeground }]}>{t("alreadyAccount")} </Text>
             <Link href="/(auth)/login" asChild>
               <TouchableOpacity>
-                <Text style={styles.link}>Sign in</Text>
+                <Text style={[styles.link, { color: colors.primary }]}>{t("signInLink")}</Text>
               </TouchableOpacity>
             </Link>
           </View>
@@ -152,112 +127,45 @@ export default function RegisterScreen() {
   );
 }
 
-function makeStyles(colors: ReturnType<typeof useColors>, insets: ReturnType<typeof useSafeAreaInsets>) {
-  return StyleSheet.create({
-    container: {
-      flexGrow: 1,
-      paddingHorizontal: 24,
-      paddingTop: insets.top + 24,
-      paddingBottom: insets.bottom + 24,
-    },
-    header: {
-      alignItems: "center",
-      marginBottom: 32,
-    },
-    iconContainer: {
-      width: 72,
-      height: 72,
-      borderRadius: 20,
-      backgroundColor: colors.primary,
-      alignItems: "center",
-      justifyContent: "center",
-      marginBottom: 12,
-    },
-    iconText: {
-      fontSize: 32,
-    },
-    appName: {
-      fontSize: 24,
-      fontFamily: "Inter_700Bold",
-      color: colors.primary,
-      marginBottom: 4,
-    },
-    tagline: {
-      fontSize: 13,
-      fontFamily: "Inter_400Regular",
-      color: colors.mutedForeground,
-    },
-    form: {
-      backgroundColor: colors.card,
-      borderRadius: 20,
-      padding: 24,
-      shadowColor: "#000",
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.06,
-      shadowRadius: 8,
-      elevation: 3,
-    },
-    title: {
-      fontSize: 22,
-      fontFamily: "Inter_700Bold",
-      color: colors.foreground,
-      marginBottom: 4,
-    },
-    subtitle: {
-      fontSize: 14,
-      fontFamily: "Inter_400Regular",
-      color: colors.mutedForeground,
-      marginBottom: 24,
-    },
-    field: {
-      marginBottom: 16,
-    },
-    label: {
-      fontSize: 13,
-      fontFamily: "Inter_600SemiBold",
-      color: colors.foreground,
-      marginBottom: 6,
-    },
-    input: {
-      borderWidth: 1.5,
-      borderColor: colors.border,
-      borderRadius: 10,
-      paddingHorizontal: 14,
-      paddingVertical: 12,
-      fontSize: 15,
-      fontFamily: "Inter_400Regular",
-      color: colors.foreground,
-      backgroundColor: colors.surface,
-    },
-    button: {
-      backgroundColor: colors.primary,
-      borderRadius: 12,
-      paddingVertical: 15,
-      alignItems: "center",
-      marginTop: 8,
-    },
-    buttonDisabled: {
-      opacity: 0.7,
-    },
-    buttonText: {
-      color: "#fff",
-      fontSize: 16,
-      fontFamily: "Inter_600SemiBold",
-    },
-    footer: {
-      flexDirection: "row",
-      justifyContent: "center",
-      marginTop: 20,
-    },
-    footerText: {
-      fontSize: 14,
-      fontFamily: "Inter_400Regular",
-      color: colors.mutedForeground,
-    },
-    link: {
-      fontSize: 14,
-      fontFamily: "Inter_600SemiBold",
-      color: colors.primary,
-    },
-  });
-}
+const styles = StyleSheet.create({
+  container: { flexGrow: 1, paddingHorizontal: 24 },
+  header: { alignItems: "center", marginBottom: 32 },
+  iconContainer: {
+    width: 72,
+    height: 72,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 12,
+  },
+  iconText: { fontSize: 32 },
+  appName: { fontSize: 24, fontFamily: "Inter_700Bold", marginBottom: 4 },
+  tagline: { fontSize: 13, fontFamily: "Inter_400Regular", textAlign: "center" },
+  form: {
+    borderRadius: 20,
+    padding: 24,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  title: { fontSize: 22, fontFamily: "Inter_700Bold", marginBottom: 4 },
+  subtitle: { fontSize: 14, fontFamily: "Inter_400Regular", marginBottom: 24 },
+  field: { marginBottom: 16 },
+  label: { fontSize: 13, fontFamily: "Inter_600SemiBold", marginBottom: 6 },
+  input: {
+    borderWidth: 1.5,
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 15,
+    fontFamily: "Inter_400Regular",
+  },
+  button: { borderRadius: 12, paddingVertical: 15, alignItems: "center", marginTop: 8 },
+  buttonDisabled: { opacity: 0.7 },
+  buttonText: { color: "#fff", fontSize: 16, fontFamily: "Inter_600SemiBold" },
+  footer: { flexDirection: "row", justifyContent: "center", marginTop: 20, flexWrap: "wrap" },
+  footerText: { fontSize: 14, fontFamily: "Inter_400Regular" },
+  link: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
+});

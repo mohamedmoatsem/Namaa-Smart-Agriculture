@@ -15,15 +15,16 @@ import * as ImagePicker from "expo-image-picker";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useColors } from "@/hooks/useColors";
+import { useTranslation } from "@/hooks/useTranslation";
 import { useAnalyzeCropHealth } from "@workspace/api-client-react";
 
-const CROP_TYPES = ["Wheat", "Sorghum", "Sesame", "Cotton", "Maize", "Millet", "Groundnut", "Other"];
+const CROP_KEYS = ["wheat", "sorghum", "sesame", "cotton", "maize", "millet", "groundnut", "other"] as const;
 
 const SEVERITY_CONFIG = {
-  healthy: { color: "#2E7D32", bg: "#E8F5E9", label: "Healthy" },
-  mild: { color: "#F57C00", bg: "#FFF3E0", label: "Mild Issue" },
-  moderate: { color: "#E65100", bg: "#FBE9E7", label: "Moderate" },
-  severe: { color: "#C62828", bg: "#FFEBEE", label: "Severe" },
+  healthy: { color: "#2E7D32", bg: "#E8F5E9" },
+  mild: { color: "#F57C00", bg: "#FFF3E0" },
+  moderate: { color: "#E65100", bg: "#FBE9E7" },
+  severe: { color: "#C62828", bg: "#FFEBEE" },
 };
 
 interface AnalysisResult {
@@ -38,6 +39,7 @@ interface AnalysisResult {
 export default function ClinicScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const { t, isRTL } = useTranslation();
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [imageBase64, setImageBase64] = useState<string>("");
   const [selectedCrop, setSelectedCrop] = useState<string>("");
@@ -50,7 +52,7 @@ export default function ClinicScreen() {
         setResult(data as AnalysisResult);
       },
       onError: (err: Error) => {
-        Alert.alert("Analysis Failed", err.message || "Could not analyze the image");
+        Alert.alert(t("analysisFailedTitle"), err.message || t("errorMsg"));
       },
     },
   });
@@ -58,19 +60,19 @@ export default function ClinicScreen() {
   const pickImage = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== "granted") {
-      Alert.alert("Permission Required", "Please allow access to your photo library");
+      Alert.alert(t("permissionRequired"), t("galleryPermission"));
       return;
     }
-    const result = await ImagePicker.launchImageLibraryAsync({
+    const res = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ["images"],
       allowsEditing: true,
       aspect: [1, 1],
       quality: 0.5,
       base64: true,
     });
-    if (!result.canceled && result.assets[0]) {
-      setImageUri(result.assets[0].uri);
-      setImageBase64(result.assets[0].base64 ?? "");
+    if (!res.canceled && res.assets[0]) {
+      setImageUri(res.assets[0].uri);
+      setImageBase64(res.assets[0].base64 ?? "");
       setResult(null);
     }
   };
@@ -78,58 +80,44 @@ export default function ClinicScreen() {
   const takePhoto = async () => {
     const { status } = await ImagePicker.requestCameraPermissionsAsync();
     if (status !== "granted") {
-      Alert.alert("Permission Required", "Please allow camera access");
+      Alert.alert(t("permissionRequired"), t("cameraPermission"));
       return;
     }
-    const result = await ImagePicker.launchCameraAsync({
+    const res = await ImagePicker.launchCameraAsync({
       allowsEditing: true,
       aspect: [1, 1],
       quality: 0.5,
       base64: true,
     });
-    if (!result.canceled && result.assets[0]) {
-      setImageUri(result.assets[0].uri);
-      setImageBase64(result.assets[0].base64 ?? "");
+    if (!res.canceled && res.assets[0]) {
+      setImageUri(res.assets[0].uri);
+      setImageBase64(res.assets[0].base64 ?? "");
       setResult(null);
     }
   };
 
   const handleAnalyze = () => {
-    if (!imageUri) {
-      Alert.alert("No Image", "Please select or take a photo first");
-      return;
-    }
-    if (!selectedCrop) {
-      Alert.alert("Select Crop", "Please select your crop type");
-      return;
-    }
+    if (!imageUri) { Alert.alert(t("noImage"), t("noImageMsg")); return; }
+    if (!selectedCrop) { Alert.alert(t("selectCropType"), t("selectCropMsg")); return; }
     analyze({ data: { imageBase64: imageBase64 || "placeholder", cropType: selectedCrop } });
   };
 
-  const reset = () => {
-    setImageUri(null);
-    setImageBase64("");
-    setSelectedCrop("");
-    setResult(null);
-  };
+  const reset = () => { setImageUri(null); setImageBase64(""); setSelectedCrop(""); setResult(null); };
 
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
+  const textAlign = isRTL ? "right" : "left";
   const severityConfig = result ? SEVERITY_CONFIG[result.severity] : null;
+  const severityLabel = result ? t(result.severity as any) : "";
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: Platform.OS === "web" ? 84 + 34 : 80 }}
-      >
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Platform.OS === "web" ? 84 + 34 : 80 }}>
         <View style={[styles.header, { paddingTop: topPadding + 16 }]}>
-          <Text style={[styles.title, { color: colors.foreground }]}>Crop Health Clinic</Text>
-          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-            Upload a leaf image for AI disease detection
-          </Text>
+          <Text style={[styles.title, { color: colors.foreground, textAlign }]}>{t("cropHealthClinic")}</Text>
+          <Text style={[styles.subtitle, { color: colors.mutedForeground, textAlign }]}>{t("clinicSubtitle")}</Text>
         </View>
 
-        {/* Image Upload Area */}
+        {/* Image Upload */}
         <View style={styles.section}>
           <TouchableOpacity
             style={[styles.imageBox, { backgroundColor: colors.card, borderColor: colors.border }]}
@@ -143,51 +131,35 @@ export default function ClinicScreen() {
                 <View style={[styles.uploadIcon, { backgroundColor: colors.primary + "15" }]}>
                   <Feather name="camera" size={32} color={colors.primary} />
                 </View>
-                <Text style={[styles.uploadText, { color: colors.foreground }]}>Tap to upload leaf photo</Text>
-                <Text style={[styles.uploadSubtext, { color: colors.mutedForeground }]}>JPG, PNG up to 10MB</Text>
+                <Text style={[styles.uploadText, { color: colors.foreground }]}>{t("tapToUpload")}</Text>
+                <Text style={[styles.uploadSubtext, { color: colors.mutedForeground }]}>{t("jpgPngLimit")}</Text>
               </View>
             )}
           </TouchableOpacity>
-
-          <View style={styles.imageActions}>
-            <TouchableOpacity
-              style={[styles.imageActionBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
-              onPress={pickImage}
-            >
+          <View style={[styles.imageActions, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+            <TouchableOpacity style={[styles.imageActionBtn, { backgroundColor: colors.card, borderColor: colors.border, flexDirection: isRTL ? "row-reverse" : "row" }]} onPress={pickImage}>
               <Feather name="image" size={16} color={colors.primary} />
-              <Text style={[styles.imageActionText, { color: colors.primary }]}>Gallery</Text>
+              <Text style={[styles.imageActionText, { color: colors.primary }]}>{t("gallery")}</Text>
             </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.imageActionBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
-              onPress={takePhoto}
-            >
+            <TouchableOpacity style={[styles.imageActionBtn, { backgroundColor: colors.card, borderColor: colors.border, flexDirection: isRTL ? "row-reverse" : "row" }]} onPress={takePhoto}>
               <Feather name="camera" size={16} color={colors.primary} />
-              <Text style={[styles.imageActionText, { color: colors.primary }]}>Camera</Text>
+              <Text style={[styles.imageActionText, { color: colors.primary }]}>{t("camera")}</Text>
             </TouchableOpacity>
           </View>
         </View>
 
-        {/* Crop Type Selection */}
+        {/* Crop Selection */}
         <View style={styles.section}>
-          <Text style={[styles.sectionLabel, { color: colors.foreground }]}>Crop Type</Text>
-          <View style={styles.cropGrid}>
-            {CROP_TYPES.map((crop) => (
+          <Text style={[styles.sectionLabel, { color: colors.foreground, textAlign }]}>{t("cropType")}</Text>
+          <View style={[styles.cropGrid, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+            {CROP_KEYS.map((crop) => (
               <TouchableOpacity
                 key={crop}
-                style={[
-                  styles.cropChip,
-                  {
-                    backgroundColor: selectedCrop === crop ? colors.primary : colors.card,
-                    borderColor: selectedCrop === crop ? colors.primary : colors.border,
-                  },
-                ]}
-                onPress={() => {
-                  setSelectedCrop(crop);
-                  Haptics.selectionAsync();
-                }}
+                style={[styles.cropChip, { backgroundColor: selectedCrop === crop ? colors.primary : colors.card, borderColor: selectedCrop === crop ? colors.primary : colors.border }]}
+                onPress={() => { setSelectedCrop(crop); Haptics.selectionAsync(); }}
               >
                 <Text style={[styles.cropChipText, { color: selectedCrop === crop ? "#fff" : colors.foreground }]}>
-                  {crop}
+                  {t(crop as any)}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -198,17 +170,15 @@ export default function ClinicScreen() {
         {!result && (
           <View style={styles.section}>
             <TouchableOpacity
-              style={[styles.analyzeButton, { backgroundColor: colors.primary }, (!imageUri || !selectedCrop || isPending) && styles.disabled]}
+              style={[styles.analyzeButton, { backgroundColor: colors.primary }, (!imageUri || !selectedCrop || isPending) && styles.disabled, { flexDirection: isRTL ? "row-reverse" : "row" }]}
               onPress={handleAnalyze}
               disabled={!imageUri || !selectedCrop || isPending}
               activeOpacity={0.85}
             >
-              {isPending ? (
-                <ActivityIndicator color="#fff" />
-              ) : (
+              {isPending ? <ActivityIndicator color="#fff" /> : (
                 <>
                   <Feather name="search" size={18} color="#fff" />
-                  <Text style={styles.analyzeButtonText}>Analyze Plant</Text>
+                  <Text style={styles.analyzeButtonText}>{t("analyzePlant")}</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -219,42 +189,35 @@ export default function ClinicScreen() {
         {result && severityConfig && (
           <View style={styles.section}>
             <View style={[styles.resultCard, { backgroundColor: colors.card }]}>
-              <View style={[styles.severityHeader, { backgroundColor: severityConfig.bg }]}>
+              <View style={[styles.severityHeader, { backgroundColor: severityConfig.bg, flexDirection: isRTL ? "row-reverse" : "row" }]}>
                 <View style={[styles.severityBadge, { backgroundColor: severityConfig.color }]}>
-                  <Text style={styles.severityBadgeText}>{severityConfig.label}</Text>
+                  <Text style={styles.severityBadgeText}>{severityLabel}</Text>
                 </View>
                 <Text style={[styles.confidenceText, { color: severityConfig.color }]}>
-                  {Math.round(result.confidence * 100)}% confidence
+                  {Math.round(result.confidence * 100)}% {t("confidence")}
                 </Text>
               </View>
-
               <View style={styles.resultBody}>
-                <Text style={[styles.diseaseName, { color: colors.foreground }]}>{result.disease}</Text>
-
-                <Text style={[styles.resultLabel, { color: colors.mutedForeground }]}>Recommended Treatments</Text>
-                {result.treatments.map((t, i) => (
-                  <View key={i} style={styles.listItem}>
+                <Text style={[styles.diseaseName, { color: colors.foreground, textAlign }]}>{result.disease}</Text>
+                <Text style={[styles.resultLabel, { color: colors.mutedForeground, textAlign }]}>{t("recommendedTreatments")}</Text>
+                {result.treatments.map((tx, i) => (
+                  <View key={i} style={[styles.listItem, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
                     <View style={[styles.bullet, { backgroundColor: severityConfig.color }]} />
-                    <Text style={[styles.listText, { color: colors.foreground }]}>{t}</Text>
+                    <Text style={[styles.listText, { color: colors.foreground, textAlign }]}>{tx}</Text>
                   </View>
                 ))}
-
-                <Text style={[styles.resultLabel, { color: colors.mutedForeground, marginTop: 16 }]}>Prevention Tips</Text>
-                {result.preventionTips.map((t, i) => (
-                  <View key={i} style={styles.listItem}>
+                <Text style={[styles.resultLabel, { color: colors.mutedForeground, marginTop: 16, textAlign }]}>{t("preventionTips")}</Text>
+                {result.preventionTips.map((tip, i) => (
+                  <View key={i} style={[styles.listItem, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
                     <View style={[styles.bullet, { backgroundColor: colors.primary }]} />
-                    <Text style={[styles.listText, { color: colors.foreground }]}>{t}</Text>
+                    <Text style={[styles.listText, { color: colors.foreground, textAlign }]}>{tip}</Text>
                   </View>
                 ))}
               </View>
             </View>
-
-            <TouchableOpacity
-              style={[styles.resetButton, { borderColor: colors.border }]}
-              onPress={reset}
-            >
+            <TouchableOpacity style={[styles.resetButton, { borderColor: colors.border, flexDirection: isRTL ? "row-reverse" : "row" }]} onPress={reset}>
               <Feather name="refresh-cw" size={16} color={colors.primary} />
-              <Text style={[styles.resetText, { color: colors.primary }]}>Analyze Another</Text>
+              <Text style={[styles.resetText, { color: colors.primary }]}>{t("analyzeAnother")}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -264,185 +227,37 @@ export default function ClinicScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    paddingHorizontal: 20,
-    paddingBottom: 20,
-  },
-  title: {
-    fontSize: 24,
-    fontFamily: "Inter_700Bold",
-    marginBottom: 4,
-  },
-  subtitle: {
-    fontSize: 14,
-    fontFamily: "Inter_400Regular",
-  },
-  section: {
-    paddingHorizontal: 20,
-    marginBottom: 20,
-  },
-  imageBox: {
-    borderRadius: 16,
-    borderWidth: 2,
-    borderStyle: "dashed",
-    overflow: "hidden",
-    height: 200,
-  },
-  previewImage: {
-    width: "100%",
-    height: "100%",
-    resizeMode: "cover",
-  },
-  imagePlaceholder: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 10,
-  },
-  uploadIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 20,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  uploadText: {
-    fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
-  },
-  uploadSubtext: {
-    fontSize: 12,
-    fontFamily: "Inter_400Regular",
-  },
-  imageActions: {
-    flexDirection: "row",
-    gap: 12,
-    marginTop: 12,
-  },
-  imageActionBtn: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingVertical: 11,
-    borderRadius: 10,
-    borderWidth: 1.5,
-  },
-  imageActionText: {
-    fontSize: 14,
-    fontFamily: "Inter_600SemiBold",
-  },
-  sectionLabel: {
-    fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
-    marginBottom: 12,
-  },
-  cropGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-  },
-  cropChip: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-    borderWidth: 1.5,
-  },
-  cropChipText: {
-    fontSize: 13,
-    fontFamily: "Inter_500Medium",
-  },
-  analyzeButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingVertical: 15,
-    borderRadius: 14,
-  },
-  analyzeButtonText: {
-    color: "#fff",
-    fontSize: 16,
-    fontFamily: "Inter_600SemiBold",
-  },
+  header: { paddingHorizontal: 20, paddingBottom: 20 },
+  title: { fontSize: 24, fontFamily: "Inter_700Bold", marginBottom: 4 },
+  subtitle: { fontSize: 14, fontFamily: "Inter_400Regular" },
+  section: { paddingHorizontal: 20, marginBottom: 20 },
+  imageBox: { borderRadius: 16, borderWidth: 2, borderStyle: "dashed", overflow: "hidden", height: 200 },
+  previewImage: { width: "100%", height: "100%", resizeMode: "cover" },
+  imagePlaceholder: { flex: 1, alignItems: "center", justifyContent: "center", gap: 10 },
+  uploadIcon: { width: 64, height: 64, borderRadius: 20, alignItems: "center", justifyContent: "center" },
+  uploadText: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  uploadSubtext: { fontSize: 12, fontFamily: "Inter_400Regular" },
+  imageActions: { gap: 12, marginTop: 12 },
+  imageActionBtn: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 11, borderRadius: 10, borderWidth: 1.5 },
+  imageActionText: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  sectionLabel: { fontSize: 15, fontFamily: "Inter_600SemiBold", marginBottom: 12 },
+  cropGrid: { flexWrap: "wrap", gap: 8 },
+  cropChip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, borderWidth: 1.5 },
+  cropChipText: { fontSize: 13, fontFamily: "Inter_500Medium" },
+  analyzeButton: { alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 15, borderRadius: 14 },
+  analyzeButtonText: { color: "#fff", fontSize: 16, fontFamily: "Inter_600SemiBold" },
   disabled: { opacity: 0.5 },
-  resultCard: {
-    borderRadius: 16,
-    overflow: "hidden",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 3,
-  },
-  severityHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    padding: 16,
-  },
-  severityBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 20,
-  },
-  severityBadgeText: {
-    color: "#fff",
-    fontSize: 12,
-    fontFamily: "Inter_700Bold",
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
-  },
-  confidenceText: {
-    fontSize: 13,
-    fontFamily: "Inter_600SemiBold",
-  },
-  resultBody: {
-    padding: 16,
-  },
-  diseaseName: {
-    fontSize: 18,
-    fontFamily: "Inter_700Bold",
-    marginBottom: 16,
-  },
-  resultLabel: {
-    fontSize: 12,
-    fontFamily: "Inter_600SemiBold",
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
-    marginBottom: 8,
-  },
-  listItem: {
-    flexDirection: "row",
-    gap: 10,
-    marginBottom: 8,
-    alignItems: "flex-start",
-  },
-  bullet: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    marginTop: 5,
-  },
-  listText: {
-    flex: 1,
-    fontSize: 13,
-    fontFamily: "Inter_400Regular",
-    lineHeight: 20,
-  },
-  resetButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    marginTop: 14,
-    paddingVertical: 13,
-    borderRadius: 12,
-    borderWidth: 1.5,
-  },
-  resetText: {
-    fontSize: 14,
-    fontFamily: "Inter_600SemiBold",
-  },
+  resultCard: { borderRadius: 16, overflow: "hidden", shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 3 },
+  severityHeader: { alignItems: "center", justifyContent: "space-between", padding: 16 },
+  severityBadge: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 20 },
+  severityBadgeText: { color: "#fff", fontSize: 12, fontFamily: "Inter_700Bold", textTransform: "uppercase", letterSpacing: 0.5 },
+  confidenceText: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  resultBody: { padding: 16 },
+  diseaseName: { fontSize: 18, fontFamily: "Inter_700Bold", marginBottom: 16 },
+  resultLabel: { fontSize: 12, fontFamily: "Inter_600SemiBold", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 8 },
+  listItem: { gap: 10, marginBottom: 8, alignItems: "flex-start" },
+  bullet: { width: 6, height: 6, borderRadius: 3, marginTop: 5 },
+  listText: { flex: 1, fontSize: 13, fontFamily: "Inter_400Regular", lineHeight: 20 },
+  resetButton: { alignItems: "center", justifyContent: "center", gap: 8, marginTop: 14, paddingVertical: 13, borderRadius: 12, borderWidth: 1.5 },
+  resetText: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
 });

@@ -8,29 +8,31 @@ import React from "react";
 import { Platform, StyleSheet, View, useColorScheme } from "react-native";
 
 import { useColors } from "@/hooks/useColors";
+import { useTranslation } from "@/hooks/useTranslation";
 
 function NativeTabLayout() {
+  const { t } = useTranslation();
   return (
     <NativeTabs>
       <NativeTabs.Trigger name="index">
         <Icon sf={{ default: "house", selected: "house.fill" }} />
-        <Label>Dashboard</Label>
+        <Label>{t("irrigations") === "عمليات الري" ? "الرئيسية" : "Dashboard"}</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="farms">
         <Icon sf={{ default: "map", selected: "map.fill" }} />
-        <Label>Farms</Label>
+        <Label>{t("myFarms")}</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="clinic">
         <Icon sf={{ default: "leaf", selected: "leaf.fill" }} />
-        <Label>Clinic</Label>
+        <Label>{t("irrigations") === "عمليات الري" ? "العيادة" : "Clinic"}</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="irrigation">
         <Icon sf={{ default: "drop", selected: "drop.fill" }} />
-        <Label>Irrigation</Label>
+        <Label>{t("irrigate")}</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="profile">
         <Icon sf={{ default: "person", selected: "person.fill" }} />
-        <Label>Profile</Label>
+        <Label>{t("profile")}</Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );
@@ -42,6 +44,7 @@ function ClassicTabLayout() {
   const isDark = colorScheme === "dark";
   const isIOS = Platform.OS === "ios";
   const isWeb = Platform.OS === "web";
+  const { t } = useTranslation();
 
   return (
     <Tabs
@@ -77,7 +80,7 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Dashboard",
+          title: t("irrigations") === "عمليات الري" ? "الرئيسية" : "Dashboard",
           tabBarIcon: ({ color }) =>
             isIOS ? (
               <SymbolView name="house" tintColor={color} size={22} />
@@ -89,7 +92,7 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="farms"
         options={{
-          title: "Farms",
+          title: t("myFarms"),
           tabBarIcon: ({ color }) =>
             isIOS ? (
               <SymbolView name="map" tintColor={color} size={22} />
@@ -101,7 +104,7 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="clinic"
         options={{
-          title: "Clinic",
+          title: t("irrigations") === "عمليات الري" ? "العيادة" : "Clinic",
           tabBarIcon: ({ color }) =>
             isIOS ? (
               <SymbolView name="leaf" tintColor={color} size={22} />
@@ -113,7 +116,7 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="irrigation"
         options={{
-          title: "Irrigation",
+          title: t("irrigate"),
           tabBarIcon: ({ color }) =>
             isIOS ? (
               <SymbolView name="drop" tintColor={color} size={22} />
@@ -125,7 +128,7 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: "Profile",
+          title: t("profile"),
           tabBarIcon: ({ color }) =>
             isIOS ? (
               <SymbolView name="person" tintColor={color} size={22} />
