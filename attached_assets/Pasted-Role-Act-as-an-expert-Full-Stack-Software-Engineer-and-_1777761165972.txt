@@ -1,0 +1,26 @@
+Role: Act as an expert Full-Stack Software Engineer and AI Specialist.
+​Project Goal: Build a "Super App" for Sudanese farmers focused on agricultural management (AgriTech). The app should be a hybrid application (Frontend + Backend + AI) using Python (Streamlit or Flask for web/mobile-friendly UI).
+​Core Features to Implement:
+​Crop Health Clinic: Create a feature that allows users to upload an image of a plant leaf. Integrate a lightweight pre-trained AI model (using TensorFlow/Keras or PyTorch) to classify the disease and suggest a treatment. The model should be optimized for mobile (Edge AI).
+​Satellite Monitoring (Premium Feature): Integrate a logic to fetch and display agricultural data (like NDVI index) using satellite imagery APIs (like Sentinel-2/Google Earth Engine). Create a tiered access system where this data is a "Premium" feature.
+​Smart Irrigation Logic: Create a module that takes basic environmental inputs (temperature, humidity, soil type) and suggests a watering schedule based on simple heuristic rules or a small regression model.
+​User Experience:
+​Build a clean, responsive, and mobile-first Dashboard.
+​Include a simple "Profile/Subscription" management system to toggle "Premium" features.
+​Ensure the UI is easy to use for users with varying levels of technical literacy.
+​Technical Requirements:
+​Backend: Use Python for all logic.
+​Data Handling: Use Pandas and NumPy for processing agricultural data and generating periodic reports.
+​AI Strategy: Use lightweight models suitable for integration (MobileNet or similar for image classification).
+​Database: Use a simple SQLite database to store user profiles, subscription status, and historical logs of their farm's data.
+​Modular Design: Keep the code modular so I can add more features later.
+​Instructions for the Agent:
+​Start by setting up the project structure.
+​Implement the "Crop Health Clinic" as the first milestone.
+​Then, build the "Dashboard" and the "Premium Subscription" logic.
+​Write clean, documented code and provide a requirements.txt file.
+​Ensure the application can be easily deployed on Replit.
+​نصائح إضافية قبل الضغط على زر "Enter" في Replit Agent:
+​البيانات (Data): سيحتاج الـ Agent إلى نماذج بيانات أولية. بعد أن يبدأ في البرمجة، اطلب منه: "Create a folder named 'data' and add sample CSV files for soil humidity logs so I can test the irrigation logic."
+​الصور (Assets): إذا كنت تريد اختبار عيادة المحاصيل، اطلب منه: "Please search for or provide a sample image of a diseased leaf to test the classification model."
+​النمو: هذا البرومبت يضع الأساس. بمجرد انتهاء الـ Agent من الهيكل، يمكنك في المحادثة القادمة أن تقول له: "Now, let's connect the satellite API to the premium dashboard, show me how to integrate the Sentinel-2 API
