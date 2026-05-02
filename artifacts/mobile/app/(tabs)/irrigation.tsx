@@ -124,7 +124,7 @@ export default function IrrigationScreen() {
           </View>
 
           <Text style={[styles.sectionLabel, { color: colors.foreground, marginTop: 16, textAlign }]}>
-            {t("irrigations") === "عمليات الري" ? "مرحلة النمو" : "Growth Stage"}
+            {t("growthStageLabel")}
           </Text>
           <View style={[styles.chipGrid, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
             {STAGE_KEYS.map(g => (

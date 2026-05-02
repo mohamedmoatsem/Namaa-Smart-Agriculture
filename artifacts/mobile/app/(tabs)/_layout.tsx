@@ -16,23 +16,23 @@ function NativeTabLayout() {
     <NativeTabs>
       <NativeTabs.Trigger name="index">
         <Icon sf={{ default: "house", selected: "house.fill" }} />
-        <Label>{t("irrigations") === "عمليات الري" ? "الرئيسية" : "Dashboard"}</Label>
+        <Label>{t("tabDashboard")}</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="farms">
         <Icon sf={{ default: "map", selected: "map.fill" }} />
-        <Label>{t("myFarms")}</Label>
+        <Label>{t("tabFarms")}</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="clinic">
         <Icon sf={{ default: "leaf", selected: "leaf.fill" }} />
-        <Label>{t("irrigations") === "عمليات الري" ? "العيادة" : "Clinic"}</Label>
+        <Label>{t("tabClinic")}</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="irrigation">
         <Icon sf={{ default: "drop", selected: "drop.fill" }} />
-        <Label>{t("irrigate")}</Label>
+        <Label>{t("tabIrrigation")}</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="profile">
         <Icon sf={{ default: "person", selected: "person.fill" }} />
-        <Label>{t("profile")}</Label>
+        <Label>{t("tabProfile")}</Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );
@@ -80,7 +80,7 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: t("irrigations") === "عمليات الري" ? "الرئيسية" : "Dashboard",
+          title: t("tabDashboard"),
           tabBarIcon: ({ color }) =>
             isIOS ? (
               <SymbolView name="house" tintColor={color} size={22} />
@@ -92,7 +92,7 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="farms"
         options={{
-          title: t("myFarms"),
+          title: t("tabFarms"),
           tabBarIcon: ({ color }) =>
             isIOS ? (
               <SymbolView name="map" tintColor={color} size={22} />
@@ -104,7 +104,7 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="clinic"
         options={{
-          title: t("irrigations") === "عمليات الري" ? "العيادة" : "Clinic",
+          title: t("tabClinic"),
           tabBarIcon: ({ color }) =>
             isIOS ? (
               <SymbolView name="leaf" tintColor={color} size={22} />
@@ -116,7 +116,7 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="irrigation"
         options={{
-          title: t("irrigate"),
+          title: t("tabIrrigation"),
           tabBarIcon: ({ color }) =>
             isIOS ? (
               <SymbolView name="drop" tintColor={color} size={22} />
@@ -128,7 +128,7 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: t("profile"),
+          title: t("tabProfile"),
           tabBarIcon: ({ color }) =>
             isIOS ? (
               <SymbolView name="person" tintColor={color} size={22} />
