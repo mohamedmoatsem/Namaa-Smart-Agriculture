@@ -9,6 +9,7 @@ import {
   RefreshControl,
   Platform,
 } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
@@ -16,14 +17,16 @@ import { useColors } from "@/hooks/useColors";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useGetFarms } from "@workspace/api-client-react";
 
-const SOIL_COLORS: Record<string, string> = {
-  clay: "#8D6E63",
-  sandy: "#F9A825",
-  loamy: "#558B2F",
-  silty: "#0288D1",
-  peaty: "#4E342E",
-  chalky: "#9E9E9E",
+const SOIL_CONFIG: Record<string, { color: string; gradient: [string, string] }> = {
+  clay:   { color: "#8D6E63", gradient: ["#6D4C41", "#8D6E63"] },
+  sandy:  { color: "#F9A825", gradient: ["#F57F17", "#F9A825"] },
+  loamy:  { color: "#558B2F", gradient: ["#33691E", "#558B2F"] },
+  silty:  { color: "#0288D1", gradient: ["#01579B", "#0288D1"] },
+  peaty:  { color: "#4E342E", gradient: ["#3E2723", "#4E342E"] },
+  chalky: { color: "#78909C", gradient: ["#546E7A", "#78909C"] },
 };
+
+const DEFAULT_GRADIENT: [string, string] = ["#2E7D32", "#43A047"];
 
 export default function FarmsScreen() {
   const colors = useColors();
@@ -37,16 +40,19 @@ export default function FarmsScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <View style={[styles.header, { paddingTop: topPadding + 16, flexDirection: isRTL ? "row-reverse" : "row" }]}>
-        <Text style={[styles.title, { color: colors.foreground }]}>{t("myFarms")}</Text>
-        <TouchableOpacity
-          style={[styles.addButton, { backgroundColor: colors.primary }]}
-          onPress={() => router.push("/farms/new")}
-          activeOpacity={0.85}
-        >
-          <Feather name="plus" size={20} color="#fff" />
-        </TouchableOpacity>
-      </View>
+      {/* Header */}
+      <LinearGradient colors={["#1A4D1E", "#2E7D32"]} style={{ paddingTop: topPadding + 12, paddingBottom: 20, paddingHorizontal: 20 }}>
+        <View style={[styles.headerRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+          <Text style={styles.headerTitle}>{t("myFarms")}</Text>
+          <TouchableOpacity
+            style={styles.addBtn}
+            onPress={() => router.push("/farms/new")}
+            activeOpacity={0.85}
+          >
+            <Feather name="plus" size={20} color="#2E7D32" />
+          </TouchableOpacity>
+        </View>
+      </LinearGradient>
 
       {isLoading ? (
         <View style={styles.loader}>
@@ -56,55 +62,69 @@ export default function FarmsScreen() {
         <FlatList
           data={farms ?? []}
           keyExtractor={(item) => String(item.id)}
-          contentContainerStyle={[styles.list, { paddingBottom: Platform.OS === "web" ? 84 + 34 : 80 }]}
+          contentContainerStyle={[styles.list, { paddingBottom: Platform.OS === "web" ? 84 + 24 : 90 }]}
           refreshControl={<RefreshControl refreshing={false} onRefresh={refetch} tintColor={colors.primary} />}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
-            <View style={styles.empty}>
-              <Feather name="map" size={48} color={colors.mutedForeground} />
+            <View style={styles.emptyWrap}>
+              <View style={[styles.emptyIconBox, { backgroundColor: colors.secondary }]}>
+                <Feather name="map" size={36} color={colors.primary} />
+              </View>
               <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{t("noFarmsYet")}</Text>
               <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>{t("noFarmsSubtext")}</Text>
               <TouchableOpacity
-                style={[styles.emptyButton, { backgroundColor: colors.primary }]}
+                style={styles.emptyBtn}
                 onPress={() => router.push("/farms/new")}
+                activeOpacity={0.85}
               >
-                <Text style={styles.emptyButtonText}>{t("addFarm")}</Text>
+                <LinearGradient colors={["#2E7D32", "#43A047"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.emptyBtnGrad}>
+                  <Feather name="plus" size={16} color="#fff" />
+                  <Text style={styles.emptyBtnText}>{t("addFarm")}</Text>
+                </LinearGradient>
               </TouchableOpacity>
             </View>
           }
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              style={[styles.card, { backgroundColor: colors.card }]}
-              onPress={() => router.push(`/farms/${item.id}`)}
-              activeOpacity={0.85}
-            >
-              <View style={[styles.cardHeader, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-                <View style={[styles.soilBadge, { backgroundColor: (SOIL_COLORS[item.soilType] ?? colors.primary) + "20", flexDirection: isRTL ? "row-reverse" : "row" }]}>
-                  <View style={[styles.soilDot, { backgroundColor: SOIL_COLORS[item.soilType] ?? colors.primary }]} />
-                  <Text style={[styles.soilText, { color: SOIL_COLORS[item.soilType] ?? colors.primary }]}>
-                    {t(item.soilType as any) || item.soilType}
-                  </Text>
-                </View>
-                <Feather name={isRTL ? "chevron-left" : "chevron-right"} size={18} color={colors.mutedForeground} />
-              </View>
-              <Text style={[styles.farmName, { color: colors.foreground, textAlign }]}>{item.name}</Text>
-              <View style={[styles.farmMeta, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-                <View style={[styles.metaItem, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-                  <Feather name="map-pin" size={12} color={colors.mutedForeground} />
-                  <Text style={[styles.metaText, { color: colors.mutedForeground }]}>{item.location}</Text>
-                </View>
-                {item.areaHectares && (
-                  <View style={[styles.metaItem, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-                    <Feather name="maximize" size={12} color={colors.mutedForeground} />
-                    <Text style={[styles.metaText, { color: colors.mutedForeground }]}>{item.areaHectares} {t("areaHa").replace("(", "").replace(")", "").replace("المساحة ", "").replace("Area ", "").trim().replace("ha", "هكتار").replace("هكتار", "هكتار")}</Text>
+          renderItem={({ item }) => {
+            const cfg = SOIL_CONFIG[item.soilType] ?? { color: "#2E7D32", gradient: DEFAULT_GRADIENT };
+            return (
+              <TouchableOpacity
+                style={[styles.card, { backgroundColor: colors.card }]}
+                onPress={() => router.push(`/farms/${item.id}`)}
+                activeOpacity={0.88}
+              >
+                {/* Colored header strip */}
+                <LinearGradient colors={cfg.gradient} style={styles.cardStrip}>
+                  <View style={[styles.cardStripRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+                    <View style={styles.soilBadge}>
+                      <Text style={styles.soilBadgeText}>{t(item.soilType as any) || item.soilType}</Text>
+                    </View>
+                    <Feather name={isRTL ? "chevron-left" : "chevron-right"} size={18} color="rgba(255,255,255,0.8)" />
                   </View>
-                )}
-              </View>
-              <View style={[styles.cropTag, { backgroundColor: colors.secondary, alignSelf: isRTL ? "flex-end" : "flex-start" }]}>
-                <Text style={[styles.cropText, { color: colors.primary }]}>{item.cropType}</Text>
-              </View>
-            </TouchableOpacity>
-          )}
+                  <Text style={[styles.cardFarmName, { textAlign }]}>{item.name}</Text>
+                </LinearGradient>
+
+                {/* Card body */}
+                <View style={styles.cardBody}>
+                  <View style={[styles.metaRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+                    <View style={[styles.metaItem, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+                      <Feather name="map-pin" size={13} color={colors.mutedForeground} />
+                      <Text style={[styles.metaText, { color: colors.mutedForeground }]}>{item.location}</Text>
+                    </View>
+                    {item.areaHectares && (
+                      <View style={[styles.metaItem, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+                        <Feather name="maximize-2" size={13} color={colors.mutedForeground} />
+                        <Text style={[styles.metaText, { color: colors.mutedForeground }]}>{item.areaHectares} ha</Text>
+                      </View>
+                    )}
+                  </View>
+                  <View style={[styles.cropTag, { backgroundColor: colors.secondary, alignSelf: isRTL ? "flex-end" : "flex-start" }]}>
+                    <Feather name="feather" size={11} color={colors.primary} />
+                    <Text style={[styles.cropTagText, { color: colors.primary }]}>{item.cropType}</Text>
+                  </View>
+                </View>
+              </TouchableOpacity>
+            );
+          }}
         />
       )}
     </View>
@@ -112,25 +132,37 @@ export default function FarmsScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { justifyContent: "space-between", alignItems: "center", paddingHorizontal: 20, paddingBottom: 16 },
-  title: { fontSize: 24, fontFamily: "Inter_700Bold" },
-  addButton: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+  headerRow: { justifyContent: "space-between", alignItems: "center" },
+  headerTitle: { fontSize: 24, fontFamily: "Inter_700Bold", color: "#fff" },
+  addBtn: {
+    width: 40, height: 40, borderRadius: 12,
+    backgroundColor: "#fff", alignItems: "center", justifyContent: "center",
+  },
   loader: { flex: 1, alignItems: "center", justifyContent: "center" },
-  list: { paddingHorizontal: 20, gap: 12 },
-  card: { borderRadius: 16, padding: 16, shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 6, elevation: 2 },
-  cardHeader: { justifyContent: "space-between", alignItems: "center", marginBottom: 8 },
-  soilBadge: { alignItems: "center", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 20, gap: 5 },
-  soilDot: { width: 6, height: 6, borderRadius: 3 },
-  soilText: { fontSize: 11, fontFamily: "Inter_600SemiBold" },
-  farmName: { fontSize: 18, fontFamily: "Inter_700Bold", marginBottom: 8 },
-  farmMeta: { gap: 14, marginBottom: 10 },
-  metaItem: { alignItems: "center", gap: 4 },
+  list: { paddingHorizontal: 20, paddingTop: 16, gap: 14 },
+
+  card: {
+    borderRadius: 16, overflow: "hidden",
+    shadowColor: "#000", shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.08, shadowRadius: 10, elevation: 3,
+  },
+  cardStrip: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 16 },
+  cardStripRow: { justifyContent: "space-between", alignItems: "center", marginBottom: 8 },
+  soilBadge: { backgroundColor: "rgba(255,255,255,0.25)", paddingHorizontal: 10, paddingVertical: 3, borderRadius: 20 },
+  soilBadgeText: { fontSize: 11, fontFamily: "Inter_600SemiBold", color: "#fff" },
+  cardFarmName: { fontSize: 20, fontFamily: "Inter_700Bold", color: "#fff" },
+  cardBody: { paddingHorizontal: 16, paddingVertical: 12, gap: 10 },
+  metaRow: { gap: 16 },
+  metaItem: { alignItems: "center", gap: 5 },
   metaText: { fontSize: 12, fontFamily: "Inter_400Regular" },
-  cropTag: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20 },
-  cropText: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
-  empty: { alignItems: "center", paddingTop: 80, paddingHorizontal: 40 },
-  emptyTitle: { fontSize: 18, fontFamily: "Inter_700Bold", marginTop: 16 },
-  emptyText: { fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center", marginTop: 8, marginBottom: 24 },
-  emptyButton: { paddingHorizontal: 24, paddingVertical: 12, borderRadius: 12 },
-  emptyButtonText: { color: "#fff", fontFamily: "Inter_600SemiBold", fontSize: 15 },
+  cropTag: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20 },
+  cropTagText: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
+
+  emptyWrap: { alignItems: "center", paddingTop: 80, paddingHorizontal: 40 },
+  emptyIconBox: { width: 80, height: 80, borderRadius: 24, alignItems: "center", justifyContent: "center", marginBottom: 20 },
+  emptyTitle: { fontSize: 20, fontFamily: "Inter_700Bold", marginBottom: 8 },
+  emptyText: { fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 21, marginBottom: 28 },
+  emptyBtn: { borderRadius: 14, overflow: "hidden" },
+  emptyBtnGrad: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 24, paddingVertical: 14 },
+  emptyBtnText: { color: "#fff", fontFamily: "Inter_600SemiBold", fontSize: 15 },
 });

@@ -1,43 +1,59 @@
 const colors = {
   light: {
-    text: "#1B2B0F",
+    text: "#0F1A0C",
     tint: "#2E7D32",
 
-    background: "#F1F8E9",
-    foreground: "#1B2B0F",
+    background: "#F4F7F3",
+    foreground: "#0F1A0C",
 
     card: "#FFFFFF",
-    cardForeground: "#1B2B0F",
+    cardForeground: "#0F1A0C",
 
+    // Brand greens
     primary: "#2E7D32",
+    primaryLight: "#43A047",
+    primaryDark: "#1B5E20",
     primaryForeground: "#FFFFFF",
 
-    secondary: "#E8F5E9",
+    secondary: "#EDF5ED",
     secondaryForeground: "#1B5E20",
 
-    muted: "#DCEDC8",
-    mutedForeground: "#6A8759",
+    muted: "#EEF2EC",
+    mutedForeground: "#6B7A65",
 
-    accent: "#FF8F00",
+    // Accent / premium (amber)
+    accent: "#F59E0B",
     accentForeground: "#FFFFFF",
+    accentLight: "#FEF3C7",
 
-    destructive: "#C62828",
+    // Feedback
+    destructive: "#DC2626",
     destructiveForeground: "#FFFFFF",
+    success: "#16A34A",
+    warning: "#D97706",
+    danger: "#DC2626",
 
-    border: "#C8E6C9",
-    input: "#C8E6C9",
+    // Premium
+    premium: "#F59E0B",
+    premiumBg: "#FFFBEB",
+    premiumBorder: "#FCD34D",
 
-    success: "#2E7D32",
-    warning: "#FF8F00",
-    danger: "#C62828",
-    premium: "#FF8F00",
-    premiumBg: "#FFF8E1",
-
-    surface: "#F9FBF7",
+    // Layout
+    border: "#DDE8DB",
+    input: "#F0F4EF",
+    surface: "#F4F7F3",
     surfaceElevated: "#FFFFFF",
   },
 
-  radius: 12,
+  // Gradient pairs used throughout the app
+  gradients: {
+    primary: ["#1B5E20", "#2E7D32"] as [string, string],
+    primaryLight: ["#2E7D32", "#43A047"] as [string, string],
+    premium: ["#E65100", "#F59E0B"] as [string, string],
+    card: ["#FFFFFF", "#F8FBF7"] as [string, string],
+  },
+
+  radius: 14,
 };
 
 export default colors;

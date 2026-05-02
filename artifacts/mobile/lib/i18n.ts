@@ -123,6 +123,7 @@ const en = {
   // Crop health clinic
   cropHealthClinic: "Crop Health Clinic",
   clinicSubtitle: "Upload a leaf image for AI disease detection",
+  changeImage: "Change",
   tapToUpload: "Tap to upload leaf photo",
   jpgPngLimit: "JPG, PNG up to 10MB",
   gallery: "Gallery",
@@ -149,6 +150,7 @@ const en = {
 
   // Irrigation
   smartIrrigation: "Smart Irrigation",
+  environmentalConditions: "Environmental Conditions",
   irrigationSubtitle: "Get AI-powered watering recommendations",
   temperature: "Temperature",
   humidity: "Humidity",
@@ -349,6 +351,7 @@ const ar: Record<keyof typeof en, string> = {
   // Crop health clinic
   cropHealthClinic: "عيادة صحة المحاصيل",
   clinicSubtitle: "ارفع صورة ورقة للكشف عن الأمراض بالذكاء الاصطناعي",
+  changeImage: "تغيير",
   tapToUpload: "اضغط لرفع صورة الورقة",
   jpgPngLimit: "JPG أو PNG بحد أقصى ١٠ ميجابايت",
   gallery: "المعرض",
@@ -375,6 +378,7 @@ const ar: Record<keyof typeof en, string> = {
 
   // Irrigation
   smartIrrigation: "الري الذكي",
+  environmentalConditions: "الظروف البيئية",
   irrigationSubtitle: "احصل على توصيات ري بالذكاء الاصطناعي",
   temperature: "درجة الحرارة",
   humidity: "الرطوبة",

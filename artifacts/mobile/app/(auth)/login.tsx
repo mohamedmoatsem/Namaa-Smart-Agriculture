@@ -11,7 +11,9 @@ import {
   ScrollView,
   Alert,
 } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { Link, useRouter } from "expo-router";
+import { Feather } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "@/hooks/useColors";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -27,6 +29,8 @@ export default function LoginScreen() {
   const { t, isRTL } = useTranslation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [focusedField, setFocusedField] = useState<string | null>(null);
 
   const { mutate: login, isPending } = useLogin({
     mutation: {
@@ -52,73 +56,118 @@ export default function LoginScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: colors.background }}
+      style={{ flex: 1 }}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
+      {/* ── Hero gradient ── */}
+      <LinearGradient
+        colors={["#1A4D1E", "#2E7D32"]}
+        style={[styles.hero, { paddingTop: insets.top + 32 }]}
+      >
+        <View style={styles.logoWrap}>
+          <View style={styles.logoIcon}>
+            <Text style={styles.logoEmoji}>🌱</Text>
+          </View>
+          <Text style={styles.appName}>{t("appName")}</Text>
+          <Text style={styles.tagline}>{t("taglineFarming")}</Text>
+        </View>
+      </LinearGradient>
+
+      {/* ── Form card ── */}
       <ScrollView
-        contentContainerStyle={[styles.container, { paddingTop: insets.top + 40, paddingBottom: insets.bottom + 24 }]}
+        style={styles.sheet}
+        contentContainerStyle={[
+          styles.sheetContent,
+          { paddingBottom: insets.bottom + 32 },
+        ]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.header}>
-          <View style={[styles.iconContainer, { backgroundColor: colors.primary }]}>
-            <Text style={styles.iconText}>🌾</Text>
-          </View>
-          <Text style={[styles.appName, { color: colors.primary }]}>{t("appName")}</Text>
-          <Text style={[styles.tagline, { color: colors.mutedForeground }]}>{t("taglineFarming")}</Text>
+        <Text style={[styles.formTitle, { color: colors.foreground, textAlign }]}>
+          {t("welcomeBack")}
+        </Text>
+        <Text style={[styles.formSubtitle, { color: colors.mutedForeground, textAlign }]}>
+          {t("signInAccount")}
+        </Text>
+
+        {/* Email */}
+        <View style={[styles.fieldGroup, { borderColor: focusedField === "email" ? colors.primary : colors.border }]}>
+          <Feather
+            name="mail"
+            size={18}
+            color={focusedField === "email" ? colors.primary : colors.mutedForeground}
+            style={isRTL ? styles.iconRTL : styles.iconLTR}
+          />
+          <TextInput
+            style={[styles.fieldInput, { color: colors.foreground, textAlign }]}
+            value={email}
+            onChangeText={setEmail}
+            placeholder={t("emailPlaceholder")}
+            placeholderTextColor={colors.mutedForeground}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            onFocus={() => setFocusedField("email")}
+            onBlur={() => setFocusedField(null)}
+          />
         </View>
 
-        <View style={[styles.form, { backgroundColor: colors.card }]}>
-          <Text style={[styles.title, { color: colors.foreground, textAlign }]}>{t("welcomeBack")}</Text>
-          <Text style={[styles.subtitle, { color: colors.mutedForeground, textAlign }]}>{t("signInAccount")}</Text>
+        {/* Password */}
+        <View style={[styles.fieldGroup, { borderColor: focusedField === "password" ? colors.primary : colors.border }]}>
+          <Feather
+            name="lock"
+            size={18}
+            color={focusedField === "password" ? colors.primary : colors.mutedForeground}
+            style={isRTL ? styles.iconRTL : styles.iconLTR}
+          />
+          <TextInput
+            style={[styles.fieldInput, { color: colors.foreground, textAlign }]}
+            value={password}
+            onChangeText={setPassword}
+            placeholder="••••••••"
+            placeholderTextColor={colors.mutedForeground}
+            secureTextEntry={!showPassword}
+            onFocus={() => setFocusedField("password")}
+            onBlur={() => setFocusedField(null)}
+          />
+          <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeBtn}>
+            <Feather name={showPassword ? "eye-off" : "eye"} size={18} color={colors.mutedForeground} />
+          </TouchableOpacity>
+        </View>
 
-          <View style={styles.field}>
-            <Text style={[styles.label, { color: colors.foreground, textAlign }]}>{t("email")}</Text>
-            <TextInput
-              style={[styles.input, { backgroundColor: colors.surface, borderColor: colors.border, color: colors.foreground, textAlign }]}
-              value={email}
-              onChangeText={setEmail}
-              placeholder={t("emailPlaceholder")}
-              placeholderTextColor={colors.mutedForeground}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-            />
-          </View>
-
-          <View style={styles.field}>
-            <Text style={[styles.label, { color: colors.foreground, textAlign }]}>{t("password")}</Text>
-            <TextInput
-              style={[styles.input, { backgroundColor: colors.surface, borderColor: colors.border, color: colors.foreground, textAlign }]}
-              value={password}
-              onChangeText={setPassword}
-              placeholder="••••••••"
-              placeholderTextColor={colors.mutedForeground}
-              secureTextEntry
-            />
-          </View>
-
-          <TouchableOpacity
-            style={[styles.button, { backgroundColor: colors.primary }, isPending && styles.buttonDisabled]}
-            onPress={handleLogin}
-            disabled={isPending}
-            activeOpacity={0.8}
+        {/* Submit */}
+        <TouchableOpacity
+          style={[styles.submitBtn, isPending && { opacity: 0.7 }]}
+          onPress={handleLogin}
+          disabled={isPending}
+          activeOpacity={0.88}
+        >
+          <LinearGradient
+            colors={["#2E7D32", "#43A047"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={styles.submitGradient}
           >
             {isPending ? (
               <ActivityIndicator color="#fff" />
             ) : (
-              <Text style={styles.buttonText}>{t("signIn")}</Text>
+              <Text style={styles.submitText}>{t("signIn")}</Text>
             )}
-          </TouchableOpacity>
+          </LinearGradient>
+        </TouchableOpacity>
 
-          <View style={styles.footer}>
-            <Text style={[styles.footerText, { color: colors.mutedForeground }]}>{t("noAccount")} </Text>
-            <Link href="/(auth)/register" asChild>
-              <TouchableOpacity>
-                <Text style={[styles.link, { color: colors.primary }]}>{t("createAccountLink")}</Text>
-              </TouchableOpacity>
-            </Link>
-          </View>
+        {/* Footer */}
+        <View style={styles.footer}>
+          <Text style={[styles.footerText, { color: colors.mutedForeground }]}>
+            {t("noAccount")}{" "}
+          </Text>
+          <Link href="/(auth)/register" asChild>
+            <TouchableOpacity>
+              <Text style={[styles.footerLink, { color: colors.primary }]}>
+                {t("createAccountLink")}
+              </Text>
+            </TouchableOpacity>
+          </Link>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -126,89 +175,110 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
+  hero: {
+    paddingBottom: 48,
     paddingHorizontal: 24,
   },
-  header: {
+  logoWrap: {
     alignItems: "center",
-    marginBottom: 40,
+    gap: 10,
   },
-  iconContainer: {
-    width: 80,
-    height: 80,
-    borderRadius: 24,
+  logoIcon: {
+    width: 88,
+    height: 88,
+    borderRadius: 26,
+    backgroundColor: "rgba(255,255,255,0.15)",
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 16,
-  },
-  iconText: { fontSize: 36 },
-  appName: {
-    fontSize: 28,
-    fontFamily: "Inter_700Bold",
     marginBottom: 4,
+  },
+  logoEmoji: { fontSize: 44 },
+  appName: {
+    fontSize: 36,
+    fontFamily: "Inter_700Bold",
+    color: "#FFFFFF",
+    letterSpacing: 0.5,
   },
   tagline: {
     fontSize: 14,
     fontFamily: "Inter_400Regular",
+    color: "rgba(255,255,255,0.75)",
   },
-  form: {
-    borderRadius: 20,
-    padding: 24,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 3,
+  sheet: {
+    flex: 1,
+    backgroundColor: "#FFFFFF",
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    marginTop: -28,
   },
-  title: {
-    fontSize: 22,
+  sheetContent: {
+    paddingTop: 32,
+    paddingHorizontal: 24,
+  },
+  formTitle: {
+    fontSize: 24,
     fontFamily: "Inter_700Bold",
     marginBottom: 4,
   },
-  subtitle: {
+  formSubtitle: {
     fontSize: 14,
     fontFamily: "Inter_400Regular",
-    marginBottom: 24,
+    marginBottom: 28,
   },
-  field: { marginBottom: 16 },
-  label: {
-    fontSize: 13,
-    fontFamily: "Inter_600SemiBold",
-    marginBottom: 6,
-  },
-  input: {
+  fieldGroup: {
+    flexDirection: "row",
+    alignItems: "center",
     borderWidth: 1.5,
-    borderRadius: 10,
+    borderRadius: 12,
+    backgroundColor: "#F8FAF8",
     paddingHorizontal: 14,
-    paddingVertical: 12,
+    height: 54,
+    marginBottom: 14,
+  },
+  iconLTR: { marginRight: 10 },
+  iconRTL: { marginLeft: 10 },
+  fieldInput: {
+    flex: 1,
     fontSize: 15,
     fontFamily: "Inter_400Regular",
+    height: 54,
   },
-  button: {
-    borderRadius: 12,
-    paddingVertical: 15,
-    alignItems: "center",
+  eyeBtn: {
+    padding: 4,
+  },
+  submitBtn: {
+    borderRadius: 14,
+    overflow: "hidden",
     marginTop: 8,
+    shadowColor: "#2E7D32",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
   },
-  buttonDisabled: { opacity: 0.7 },
-  buttonText: {
-    color: "#fff",
+  submitGradient: {
+    height: 54,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  submitText: {
+    color: "#FFFFFF",
     fontSize: 16,
     fontFamily: "Inter_600SemiBold",
+    letterSpacing: 0.3,
   },
   footer: {
     flexDirection: "row",
     justifyContent: "center",
-    marginTop: 20,
     flexWrap: "wrap",
+    marginTop: 24,
   },
   footerText: {
     fontSize: 14,
     fontFamily: "Inter_400Regular",
   },
-  link: {
+  footerLink: {
     fontSize: 14,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "Inter_700Bold",
   },
 });
