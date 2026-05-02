@@ -1,7 +1,7 @@
 /**
  * LanguageContext
  *
- * UI language management for FarmAssist.
+ * UI language management for Namaa (نماء).
  * - Default language: Arabic (ar) — Sudanese market
  * - Server/code stays in English for technical stability
  * - RTL is applied before first render on native; CSS direction on web

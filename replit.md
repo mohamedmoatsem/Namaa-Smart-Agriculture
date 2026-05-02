@@ -1,4 +1,4 @@
-# FarmAssist - AgriTech Super App
+# Namaa (نماء) - AgriTech Super App
 
 A full-stack mobile application for Sudanese farmers built with Expo (React Native) + Express + PostgreSQL.
 

@@ -1,5 +1,5 @@
 /**
- * i18n — FarmAssist translation dictionary
+ * i18n — Namaa (نماء) translation dictionary
  *
  * HOW IT WORKS
  * ─────────────
@@ -25,7 +25,7 @@
 
 const en = {
   // App identity
-  appName: "FarmAssist",
+  appName: "Namaa",
   taglineFarming: "Smart farming for Sudan",
   taglineJoin: "Join thousands of Sudanese farmers",
 
@@ -251,7 +251,7 @@ const en = {
 
 const ar: Record<keyof typeof en, string> = {
   // App identity
-  appName: "فارم أسيست",
+  appName: "نماء",
   taglineFarming: "الزراعة الذكية للسودان",
   taglineJoin: "انضم لآلاف المزارعين السودانيين",
 
