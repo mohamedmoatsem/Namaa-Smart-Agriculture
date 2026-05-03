@@ -82,7 +82,7 @@ pnpm --filter @workspace/api-server run seed
 ```
 
 Creates:
-- **User**: `ahmed@namaa.sd` / `Demo1234` (Premium subscription)
+- **User**: `mhmed@namaa.sd` / `Demo1234` (Premium subscription)
 - **4 farms**: Gezira (clay/sorghum), Khartoum North (loamy/wheat), Kassala (sandy/sesame), Gedaref (clay/cotton)
 - **45 irrigation logs** — last 45 days, realistic Sudan climate (28–44°C, 8–45% humidity)
 - **12 crop health records** — mix of healthy / mild / moderate / severe

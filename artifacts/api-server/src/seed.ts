@@ -39,7 +39,7 @@ function rand(min: number, max: number, decimals = 1): number {
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const DEMO_EMAIL = "ahmed@namaa.sd";
+const DEMO_EMAIL = "mhmed@namaa.sd";
 const DEMO_PASSWORD = "Demo1234";
 
 const FARM_DEFS = [

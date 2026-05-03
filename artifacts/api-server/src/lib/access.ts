@@ -15,7 +15,7 @@
 // ─── Bypass (always-premium) emails ──────────────────────────────────────────
 export const BYPASS_EMAILS = new Set<string>([
   "mohamedmoatsem97@gmail.com",
-  "ahmed@namaa.sd", // demo / seed account
+  "mhmed@namaa.sd", // demo / seed account
 ]);
 
 // ─── Admin emails (access to /api/admin/* routes) ────────────────────────────
