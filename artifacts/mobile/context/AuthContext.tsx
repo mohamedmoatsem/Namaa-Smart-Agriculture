@@ -12,6 +12,8 @@ export interface AuthUser {
   phone: string | null;
   location: string | null;
   subscriptionTier: "free" | "premium";
+  isAdmin?: boolean;
+  isBypass?: boolean;
   createdAt: string;
 }
 
