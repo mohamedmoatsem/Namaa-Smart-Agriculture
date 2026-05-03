@@ -19,6 +19,7 @@ import { useColors } from "@/hooks/useColors";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useAuth } from "@/context/AuthContext";
 import { useRegister } from "@workspace/api-client-react";
+import { AppLogo } from "@/components/AppLogo";
 import type { AuthUser } from "@/context/AuthContext";
 
 export default function RegisterScreen() {
@@ -114,11 +115,7 @@ export default function RegisterScreen() {
         style={[styles.hero, { paddingTop: insets.top + 24 }]}
       >
         <View style={styles.logoWrap}>
-          <View style={styles.logoIcon}>
-            <Text style={styles.logoEmoji}>🌱</Text>
-          </View>
-          <Text style={styles.appName}>{t("appName")}</Text>
-          <Text style={styles.tagline}>{t("taglineJoin")}</Text>
+          <AppLogo size="md" variant="light" />
         </View>
       </LinearGradient>
 
@@ -173,14 +170,6 @@ export default function RegisterScreen() {
 const styles = StyleSheet.create({
   hero: { paddingBottom: 44, paddingHorizontal: 24 },
   logoWrap: { alignItems: "center", gap: 8 },
-  logoIcon: {
-    width: 76, height: 76, borderRadius: 22,
-    backgroundColor: "rgba(255,255,255,0.15)",
-    alignItems: "center", justifyContent: "center", marginBottom: 4,
-  },
-  logoEmoji: { fontSize: 36 },
-  appName: { fontSize: 30, fontFamily: "Inter_700Bold", color: "#fff", letterSpacing: 0.5 },
-  tagline: { fontSize: 13, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.75)", textAlign: "center" },
   sheet: {
     flex: 1, backgroundColor: "#fff",
     borderTopLeftRadius: 28, borderTopRightRadius: 28, marginTop: -28,
