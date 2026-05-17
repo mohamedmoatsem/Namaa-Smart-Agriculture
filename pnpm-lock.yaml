@@ -58,7 +58,7 @@ catalogs:
       specifier: ^4.1.14
       version: 4.2.1
     tsx:
-      specifier: 4.21.0
+      specifier: ^4.21.0
       version: 4.21.0
     vite:
       specifier: ^7.3.2
@@ -224,15 +224,8 @@ importers:
       thread-stream:
         specifier: 3.1.0
         version: 3.1.0
-      tsx:
-        specifier: 'catalog:'
-        version: 4.21.0
 
   artifacts/mobile:
-    dependencies:
-      '@expo-google-fonts/reem-kufi':
-        specifier: ^0.4.2
-        version: 0.4.2
     devDependencies:
       '@babel/core':
         specifier: ^7.25.2
@@ -1138,9 +1131,6 @@ packages:
 
   '@expo-google-fonts/inter@0.4.2':
     resolution: {integrity: sha512-syfiImMaDmq7cFi0of+waE2M4uSCyd16zgyWxdPOY7fN2VBmSLKEzkfbZgeOjJq61kSqPBNNtXjggiQiSD6gMQ==}
-
-  '@expo-google-fonts/reem-kufi@0.4.2':
-    resolution: {integrity: sha512-FpCXAqBGD3OZumykv4kTMA64S/24U6I4RkiVwq0VkVEQ2NmSv+pxCWbyyi0DQ6Ky5voLo2BrAKnypFUYRb545Q==}
 
   '@expo/cli@54.0.23':
     resolution: {integrity: sha512-km0h72SFfQCmVycH/JtPFTVy69w6Lx1cHNDmfLfQqgKFYeeHTjx7LVDP4POHCtNxFP2UeRazrygJhlh4zz498g==}
@@ -6365,8 +6355,6 @@ snapshots:
     optional: true
 
   '@expo-google-fonts/inter@0.4.2': {}
-
-  '@expo-google-fonts/reem-kufi@0.4.2': {}
 
   '@expo/cli@54.0.23(expo-router@6.0.23)(expo@54.0.34)(react-native@0.81.5(@babel/core@7.29.0)(@types/react@19.1.17)(react@19.1.0))(typescript@5.9.3)':
     dependencies:

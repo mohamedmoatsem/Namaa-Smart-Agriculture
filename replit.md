@@ -74,27 +74,8 @@ A full-stack mobile application for Sudanese farmers built with Expo (React Nati
 - `PORT` — Server port (auto-assigned by workflow)
 - `EXPO_PUBLIC_DOMAIN` — API domain for mobile (auto-set in workflow)
 
-## Demo / Test Data
-A seed script populates a ready-to-use account with realistic Sudanese farming data:
-
-```bash
-pnpm --filter @workspace/api-server run seed
-```
-
-Creates:
-- **User**: `mhmed@namaa.sd` / `Demo1234` (Premium subscription)
-- **4 farms**: Gezira (clay/sorghum), Khartoum North (loamy/wheat), Kassala (sandy/sesame), Gedaref (clay/cotton)
-- **45 irrigation logs** — last 45 days, realistic Sudan climate (28–44°C, 8–45% humidity)
-- **12 crop health records** — mix of healthy / mild / moderate / severe
-- **12 satellite NDVI snapshots** — 3 per farm, 10-day intervals
-
-Script is idempotent — safe to re-run, skips existing records.
-
 ## Commands
 ```bash
-# Seed demo data (run once)
-pnpm --filter @workspace/api-server run seed
-
 # Regenerate API client after OpenAPI changes
 pnpm --filter @workspace/api-spec run codegen
 

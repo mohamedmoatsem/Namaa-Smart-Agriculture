@@ -19,7 +19,6 @@ import { useColors } from "@/hooks/useColors";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useAuth } from "@/context/AuthContext";
 import { useLogin } from "@workspace/api-client-react";
-import { AppLogo } from "@/components/AppLogo";
 import type { AuthUser } from "@/context/AuthContext";
 
 export default function LoginScreen() {
@@ -63,10 +62,14 @@ export default function LoginScreen() {
       {/* ── Hero gradient ── */}
       <LinearGradient
         colors={["#1A4D1E", "#2E7D32"]}
-        style={[styles.hero, { paddingTop: insets.top + 28 }]}
+        style={[styles.hero, { paddingTop: insets.top + 32 }]}
       >
         <View style={styles.logoWrap}>
-          <AppLogo size="lg" variant="light" />
+          <View style={styles.logoIcon}>
+            <Text style={styles.logoEmoji}>🌱</Text>
+          </View>
+          <Text style={styles.appName}>{t("appName")}</Text>
+          <Text style={styles.tagline}>{t("taglineFarming")}</Text>
         </View>
       </LinearGradient>
 
@@ -179,6 +182,27 @@ const styles = StyleSheet.create({
   logoWrap: {
     alignItems: "center",
     gap: 10,
+  },
+  logoIcon: {
+    width: 88,
+    height: 88,
+    borderRadius: 26,
+    backgroundColor: "rgba(255,255,255,0.15)",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 4,
+  },
+  logoEmoji: { fontSize: 44 },
+  appName: {
+    fontSize: 36,
+    fontFamily: "Inter_700Bold",
+    color: "#FFFFFF",
+    letterSpacing: 0.5,
+  },
+  tagline: {
+    fontSize: 14,
+    fontFamily: "Inter_400Regular",
+    color: "rgba(255,255,255,0.75)",
   },
   sheet: {
     flex: 1,

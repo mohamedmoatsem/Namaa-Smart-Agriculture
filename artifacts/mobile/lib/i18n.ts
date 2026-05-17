@@ -215,30 +215,6 @@ const en = {
   premiumFeature2: "Advanced crop analytics",
   premiumFeature3: "Priority support",
 
-  // Admin panel
-  adminPanel: "Admin Panel",
-  adminPanelSub: "Manage subscriptions",
-  totalUsers: "Total",
-  premiumUsers: "Premium",
-  bypassUsers: "Bypass",
-  loadingUsers: "Loading users...",
-  allUsers: "All Users",
-  bypassActive: "Auto Access",
-  premiumOn: "Premium",
-  premiumOff: "Free",
-  confirmAction: "Confirm",
-  you: "you",
-  retry: "Retry",
-
-  // Activation code
-  activationCodeSection: "ACTIVATION CODE",
-  activationCodeDesc: "Enter a code to unlock full premium access instantly.",
-  activationCodePlaceholder: "e.g. NAMAA2026",
-  activateCode: "Activate",
-  codeActivated: "Premium unlocked! Enjoy all features.",
-  invalidCode: "Invalid or expired code. Please try again.",
-  activating: "Activating...",
-
   // Tab labels (short names for the bottom bar)
   tabDashboard: "Dashboard",
   tabFarms: "Farms",
@@ -466,30 +442,6 @@ const ar: Record<keyof typeof en, string> = {
   premiumFeature1: "مراقبة NDVI بالأقمار الصناعية",
   premiumFeature2: "تحليلات المحاصيل المتقدمة",
   premiumFeature3: "الدعم الأولوي",
-
-  // Admin panel
-  adminPanel: "لوحة التحكم",
-  adminPanelSub: "إدارة الاشتراكات",
-  totalUsers: "الإجمالي",
-  premiumUsers: "المميزون",
-  bypassUsers: "التخطي",
-  loadingUsers: "جارٍ تحميل المستخدمين...",
-  allUsers: "جميع المستخدمين",
-  bypassActive: "وصول تلقائي",
-  premiumOn: "مميز",
-  premiumOff: "مجاني",
-  confirmAction: "تأكيد",
-  you: "أنت",
-  retry: "إعادة المحاولة",
-
-  // Activation code
-  activationCodeSection: "كود التفعيل",
-  activationCodeDesc: "أدخل الكود للحصول على وصول مميز فوري بدون دفع.",
-  activationCodePlaceholder: "مثال: NAMAA2026",
-  activateCode: "تفعيل",
-  codeActivated: "تم تفعيل المميز! استمتع بجميع الميزات.",
-  invalidCode: "الكود غير صحيح أو منتهي الصلاحية. حاول مرة أخرى.",
-  activating: "جارٍ التفعيل...",
 
   // Tab labels (short names for the bottom bar)
   tabDashboard: "الرئيسية",
