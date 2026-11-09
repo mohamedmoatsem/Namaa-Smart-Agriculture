@@ -1,0 +1,1 @@
+- [pnpm config churn](pnpm-config-churn.md) — package adds can reserialize workspace config; inspect and restore unrelated formatting and comments.
