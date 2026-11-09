@@ -40,7 +40,7 @@ function simulateNdvi(farmId: number): { ndviIndex: number; cloudCoverage: numbe
 
 router.get("/satellite/ndvi/:farmId", authenticate, async (req: Request, res: Response) => {
   const { userId } = req as AuthenticatedRequest;
-  const farmId = parseInt(req.params["farmId"]!);
+  const farmId = Number.parseInt(String(req.params["farmId"]), 10);
 
   const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId)).limit(1);
   if (!user || user.subscriptionTier !== "premium") {
@@ -84,7 +84,7 @@ router.get("/satellite/ndvi/:farmId", authenticate, async (req: Request, res: Re
 
 router.get("/satellite/history/:farmId", authenticate, async (req: Request, res: Response) => {
   const { userId } = req as AuthenticatedRequest;
-  const farmId = parseInt(req.params["farmId"]!);
+  const farmId = Number.parseInt(String(req.params["farmId"]), 10);
   const limit = req.query["limit"] ? parseInt(req.query["limit"] as string) : 10;
 
   const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId)).limit(1);

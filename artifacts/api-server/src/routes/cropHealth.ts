@@ -259,7 +259,7 @@ router.get("/crop-health/history", authenticate, async (req: Request, res: Respo
 
 router.get("/crop-health/history/:recordId", authenticate, async (req: Request, res: Response) => {
   const { userId } = req as AuthenticatedRequest;
-  const recordId = parseInt(req.params["recordId"]!);
+  const recordId = Number.parseInt(String(req.params["recordId"]), 10);
   const [record] = await db.select().from(cropHealthRecordsTable)
     .where(and(eq(cropHealthRecordsTable.id, recordId), eq(cropHealthRecordsTable.userId, userId)))
     .limit(1);

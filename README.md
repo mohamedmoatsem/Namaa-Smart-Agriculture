@@ -1,42 +1,117 @@
+# Namaa — Smart Agriculture for Sudan
 
-# Namaa (نماء) - Smart AgriTech Platform 🌾
+![Tests Passing](https://img.shields.io/badge/tests-passing-brightgreen)
 
-An intelligent, low-cost IoT and AI-driven AgriTech platform designed to optimize irrigation, enhance soil monitoring, and safeguard food security in climate-vulnerable regions.
+**Namaa (نماء)** is a low-cost AgriTech platform concept for helping Sudanese farmers make better irrigation and crop-care decisions with accessible mobile tools and data-informed recommendations.
 
----
+> **Repository scope:** This checkout currently contains an Expo mobile app, a TypeScript/Express API, and a PostgreSQL data layer. The MQTT + FastAPI + AI-agent flow below describes the intended IoT architecture; those services and physical sensor integrations are not yet implemented in this repository. The current irrigation recommendation engine is deterministic and rules-based.
 
-## 🚀 Overview
-**Namaa** leverages cutting-edge artificial intelligence, agentic workflows, and IoT telemetry to provide smallholder farmers and agricultural organizations with actionable, data-driven insights. By optimizing water usage and monitoring soil health in real-time, Namaa mitigates the impacts of climate change on crop yields and strengthens regional food security.
+## Architecture
 
-## ✨ Key Features
-*   **AI-Driven Agentic Workflows:** Utilizes specialized LLM agents to analyze agricultural data, predict soil needs, and generate localized recommendations.
-*   **Real-Time IoT Telemetry & Monitoring:** Integrates low-cost sensor data (moisture, temperature, NPK levels) to track soil and environmental conditions dynamically.
-*   **Smart Irrigation Optimization:** Automated decision-making algorithms designed to prevent water wastage and optimize resource allocation.
-*   **Climate-Resilient Scalability:** Tailored for high-vulnerability zones, making full use of offline-first capabilities or lightweight protocols.
+### Intended IoT data flow
 
-## 🏗️ Repository Architecture
-The repository is structured to maintain a clean separation between AI logic, data processing, and hardware integrations:
-*   `.agents/` - Core configurations and system prompts for the AI agentic workflows.
-*   `lib/` - Reusable modules, utility scripts, and core application logic.
-*   `artifacts/` - Model weights, reference schemas, or generated system visualizations.
-*   `attached_assets/` - UI/UX blueprints, documentation assets, or hardware schematic diagrams.
+```text
+Soil & climate sensors
+        ↓ telemetry
+   MQTT broker
+        ↓ validated messages
+   FastAPI ingestion service
+        ↓ normalized field data
+   AI recommendation agent
+        ↓ localized guidance
+ Farmer dashboard / mobile app
+```
 
-## 🛠️ Tech Stack & Ecosystem
-*   **Languages:** Python, JavaScript / Dart
-*   **AI & Data Science:** LLM APIs, Advanced Agent Frameworks, Pandas, NumPy
-*   **IoT & Backend:** MQTT, Lightweight Data Streaming, FastAPI/Flask
-*   **Hardware Compatibility:** Open-source microcontroller architectures (ESP32 / Raspberry Pi sensors)
+The design separates sensor ingestion, recommendation logic, and the farmer-facing experience. It is intended to support low-cost sensors, intermittent connectivity, and recommendations adapted to local crops and growing conditions.
 
-## 📦 Installation & Setup
-*(Pro-tip: Add quick instructions here on how to clone and run the project locally)*
+### Implemented in this repository
+
+```text
+Expo / React Native app
+        ↕ REST API
+Express / TypeScript API
+        ↕
+PostgreSQL via Drizzle ORM
+```
+
+The current API includes farm records, crop-health analysis, irrigation recommendations, satellite NDVI demo data, and dashboard summaries. Irrigation recommendations are calculated in the API from temperature, humidity, soil type, crop type, growth stage, and time since last irrigation.
+
+## My Engineering Contribution — System Architect
+
+- Designed an offline-first system architecture for field use where internet access may be intermittent.
+- Designed the IoT data pipeline from sensor telemetry through MQTT ingestion and API normalization to farmer-facing recommendations.
+- Designed the integration of LLM agents for localized recommendations based on Sudanese crops and growing conditions.
+- Structured the existing mobile/API/database boundaries so the product can evolve toward that IoT architecture.
+
+The first three bullets describe architectural design and portfolio contribution. This checkout does not yet include the MQTT broker, FastAPI ingestion service, production LLM integration, or offline synchronization implementation.
+
+## Current Features
+
+- Mobile sign-in and registration.
+- Farm creation, editing, and management.
+- Rule-based irrigation schedules using environmental and crop inputs.
+- Crop-health analysis and saved history.
+- Satellite NDVI demo monitoring for premium accounts.
+- Dashboard summaries and recent activity.
+- English and Arabic interface strings.
+
+## Tech Stack
+
+| Area | Current implementation |
+| --- | --- |
+| Mobile | Expo SDK 54, React Native, Expo Router |
+| API | Express 5, TypeScript |
+| Database | PostgreSQL, Drizzle ORM |
+| API contract | OpenAPI 3.1, generated Zod schemas and React Query client |
+| Workspace | pnpm monorepo |
+| Tests | Node.js test runner with `tsx`; simulated sensor readings, no physical hardware required |
+
+**Planned IoT components:** MQTT broker, FastAPI telemetry service, and localized LLM recommendation agent.
+
+## Getting Started
+
+### Requirements
+
+- Node.js 24 or later
+- pnpm 10 or later
+- PostgreSQL and a `DATABASE_URL`
+- A `SESSION_SECRET` for API authentication
+
+This repository currently has no Python package manifest or MQTT broker configuration, so `pip install` and broker setup are not part of the application setup.
+
+### Install and configure
+
 ```bash
-git clone [https://github.com/mohamedmoatsem/Namaa-Smart-AgriTech.git](https://github.com/mohamedmoatsem/Namaa-Smart-AgriTech.git)
-cd Namaa-Smart-AgriTech
-pip install -r requirements.txt
+git clone <repository-url>
+cd Namaa-Smart-Agriculture
+pnpm install
+```
 
+Set `DATABASE_URL` and `SESSION_SECRET` in your local environment, then apply the database schema:
 
-🎯 Impact & Future Roadmap
-​GoGettaz AgriTech Competition Submission: Documented and validated framework aimed at solving food security challenges.
-​SaaS Expansion: Scale the multi-agent backend into a plug-and-play dashboard for commercial agricultural cooperative management.
-​📄 License
-​This project is licensed under the MIT License - see the LICENSE file for details.
+```bash
+pnpm --filter @workspace/db run push
+```
+
+### Run locally
+
+Start the API and mobile app in separate terminals:
+
+```bash
+pnpm --filter @workspace/api-server run dev
+pnpm --filter @workspace/mobile run dev
+```
+
+### Validate
+
+```bash
+pnpm run typecheck
+pnpm --filter @workspace/api-server run test
+pnpm --filter @workspace/api-server run build
+```
+
+The irrigation unit tests use fixed sensor-like temperature and humidity readings. They do not require a database, MQTT broker, or physical devices.
+
+## Quality Checks
+
+The tests and API build pass locally with the commands above. Rerun them after making changes so the badge reflects the verified state.

@@ -51,7 +51,7 @@ router.post("/farms", authenticate, async (req: Request, res: Response) => {
 
 router.get("/farms/:farmId", authenticate, async (req: Request, res: Response) => {
   const { userId } = req as AuthenticatedRequest;
-  const farmId = parseInt(req.params["farmId"]!);
+  const farmId = Number.parseInt(String(req.params["farmId"]), 10);
   const [farm] = await db.select().from(farmsTable)
     .where(and(eq(farmsTable.id, farmId), eq(farmsTable.userId, userId)))
     .limit(1);
@@ -65,7 +65,7 @@ router.get("/farms/:farmId", authenticate, async (req: Request, res: Response) =
 
 router.put("/farms/:farmId", authenticate, async (req: Request, res: Response) => {
   const { userId } = req as AuthenticatedRequest;
-  const farmId = parseInt(req.params["farmId"]!);
+  const farmId = Number.parseInt(String(req.params["farmId"]), 10);
   const { name, location, areaHectares, soilType, cropType, notes } = req.body;
 
   const existing = await db.select().from(farmsTable)
@@ -94,7 +94,7 @@ router.put("/farms/:farmId", authenticate, async (req: Request, res: Response) =
 
 router.delete("/farms/:farmId", authenticate, async (req: Request, res: Response) => {
   const { userId } = req as AuthenticatedRequest;
-  const farmId = parseInt(req.params["farmId"]!);
+  const farmId = Number.parseInt(String(req.params["farmId"]), 10);
 
   const existing = await db.select().from(farmsTable)
     .where(and(eq(farmsTable.id, farmId), eq(farmsTable.userId, userId)))
